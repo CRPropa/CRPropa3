@@ -23,7 +23,27 @@
 #include <HepPID/ParticleIDMethods.hh>
 #include "gtest/gtest.h"
 
+#include <type_traits>
+
+using namespace std;
+
+
 namespace crpropa {
+
+TEST(ref_ptr, stackTest){
+
+	class Dummy : public Referenced{
+		public:
+			double a = 0;
+			Dummy(double a) : a(a) {}
+	};
+
+	Dummy test(1);
+	ref_ptr<Dummy> Bref(test);
+	delete Bref;
+
+	EXPECT_EQ(test.a, 1);
+}
 
 TEST(ParticleState, position) {
 	ParticleState particle;

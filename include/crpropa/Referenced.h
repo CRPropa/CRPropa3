@@ -108,6 +108,32 @@ inline void intrusive_ptr_release(Referenced* p) {
 	p->removeReference();
 }
 
+template <class T>
+class _NoDeleteHolder : public T {
+	public:
+		_NoDeleteHolder(T* ptr) : _ptr(ptr), T(*ptr){}
+
+		template<typename U>
+		inline bool operator!=(U* ptr) const noexcept {
+			return _ptr!=ptr;
+		}
+		template<typename U>
+		inline bool operator==(U* ptr) const noexcept {
+			return _ptr==ptr;
+		}
+		inline T& operator*() const noexcept {
+			return *_ptr;
+		}
+		inline T* operator->() const noexcept {
+			return _ptr;
+		}
+		operator T*() const noexcept{
+			return _ptr;
+		}
+	private:
+		T* _ptr = 0;
+};
+
 // helper Reference class functions, which function to use is decided at compile time!
 template<class T>
 typename std::enable_if_t<std::is_base_of<Referenced, T>::value>
@@ -156,7 +182,7 @@ public:
 	 * Use this constructor if you want to use a stack pointer,
 	 * so every pointer not created with a new operator.
 	 */
-	inline ref_ptr(T& ref) noexcept : _ptr(&ref) {}
+	inline explicit ref_ptr(T &ptr) noexcept : _ptr(new _NoDeleteHolder<T>(&ptr)) {}
 	#endif
 	/** Constructor from pointer
 	 * Should not be used with stack pointer,
@@ -202,9 +228,14 @@ public:
 	}
 	#ifndef SWIG
 	/** Assign operator for stack references */
-	inline ref_ptr& operator =(T& ref) noexcept {
-		if (_ptr != &ref)
-			_ptr = &ref;
+	template<class Other>
+	inline ref_ptr& operator =(Other& ref) noexcept {
+		if (_ptr != &ref) {
+			T* tmp_ptr = _ptr;
+			_ptr = new _NoDeleteHolder<Other>(&ref);
+			addReferenceIf(_ptr);  // does nothing
+			removeReferenceIf(tmp_ptr);  // deletes old holder
+		}
 		return *this;
 	}
 	#endif

@@ -7,11 +7,20 @@
 * Fixed HepPID rejecting dyon IDs whose electric charge is a multiple of 10 (which got charge 0); pure magnetic monopoles (4110000) are now accepted. (fixes issue [#597])
 
 ### New features:
+* Added `ObserverSpacialEvolution` that observes the Candidate at different lengths instead of times
+* Added `MaximumTime` break condition that rejects the Candidate when a given time is reached
 * Added `UF26Field`, the random Galactic magnetic field models expDisk and ringDisk of Unger & Farrar (arXiv:2608.21293), scaling a user-supplied turbulent field to the model's rms strength
 
 ### Interface changes:
+* CRPropa now uses explicit time as steps instead of length steps
+* Added `ObserverTimeSnapshot` which takes explicit times instead of lengths like the now deprecated `ObserverTimeEvolution`
+* Added `ObserverSpacialEvolution` which behaves the same as old now deprecated `ObserverTimeEvolution`
+* Added overloads to propagators that take time steps instead of length steps
+* Length steps in propagator constructors are now directly converted to times by dividing by `c_light` to preserve old behaviour
 
 ### Features that are deprecated and will be removed after this release
+* Propagation constructors will only accept minimum and maximum times instead of length and will take them in the the same order it takes length steps now
+* `ObserverTimeEvolution` will be removed, use `ObserverSpacialEvolution` for the same behaviour
 
 ### Removed features
 * Removed unused particle ID translators from `libs/HepPID`.

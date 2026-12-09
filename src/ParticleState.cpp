@@ -61,6 +61,15 @@ double ParticleState::getLorentzFactor() const {
 	return energy/pmass/c_squared + 1;  // should never be inf as long as the energy is representable
 }
 
+void ParticleState::setCharge(double charge) {
+	this->charge = charge; 
+}
+
+void ParticleState::setMass(double mass) {
+	this->pmass = mass;
+	setEnergy(energy);
+}
+
 void ParticleState::setLorentzFactor(double lf) {
 	lf = std::max(0., lf); // prevent negative Lorentz factors
 	setEnergy((lf-1) * pmass * c_squared);

@@ -13,6 +13,7 @@
 * Added `MaximumTime` break condition that rejects the Candidate when a given time is reached
 * Added `UF26Field`, the random Galactic magnetic field models expDisk and ringDisk of Unger & Farrar (arXiv:2608.21293), scaling a user-supplied turbulent field to the model's rms strength
 * Added `double NuclearDecay::halfLife(int id, double gamma)` that returns the half life of the given particle id.
+* Added new helper functions `ParticleState::setCharge` and `ParticleState::setMass`
 
 ### Interface changes:
 * CRPropa now uses explicit time as steps instead of length steps

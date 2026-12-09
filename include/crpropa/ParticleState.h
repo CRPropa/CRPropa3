@@ -103,10 +103,19 @@ public:
 	 @returns Charge of the particle [in Coulombs]
 	 */
 	inline double getCharge() const { return charge; }
+	/** Set electrical charge of the particle manually. 
+	 @param charge Charge of the particle
+	*/
+	void setCharge(double charge);
+
 	/** Get mass of the particle.
 	 @returns Mass of the particle [kg]
 	 */
 	inline double getMass() const { return pmass; }
+	/** Set mass of the particle. 
+	 @param mass Mass of the particle
+	*/
+	void setMass(double mass);
 
 	/** Set Lorentz factor and modify the particle's kinetic energy accordingly.
 	 * Watch out to not choose gamma smaller then the numerical precission

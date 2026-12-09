@@ -357,7 +357,6 @@ add_library(crpropa SHARED
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/ParticleCollector.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/PhotoDisintegration.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/PhotoPionProduction.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/module/PhotonOutput1D.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/PropagationBP.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/PropagationCK.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/module/Redshift.cpp
@@ -379,6 +378,7 @@ add_library(crpropa SHARED
   ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/turbulentField/SimpleGridTurbulence.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/TF17Field.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/UF23Field.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/UF26Field.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/KST24Field.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/magneticField/CMZField.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/advectionField/AdvectionField.cpp

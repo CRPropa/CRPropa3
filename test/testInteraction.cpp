@@ -234,6 +234,25 @@ TEST(NuclearDecay, helium5) {
 	EXPECT_EQ(1, c2.current.getEnergy() / EeV);
 }
 
+// same test as above but at rest
+TEST(NuclearDecay, helium5AtRest) {
+	// Test neutron dripping of He-5 to He-4 at rest.
+	// This test can stochastically fail.
+	NuclearDecay d;
+	Candidate c(nucleusId(5, 2), 0);
+	c.setCurrentStep(1000 * Megayear);
+	d.process(&c);
+
+	// expected primary: He-4
+	EXPECT_EQ(nucleusId(4, 2), c.current.getId());
+	EXPECT_EQ(0, c.current.getEnergy() / EeV);
+	
+	// expected secondary: neutron
+	Candidate c2 = *c.secondaries[0];
+	EXPECT_EQ(nucleusId(1, 0), c2.current.getId());
+	EXPECT_EQ(0, c2.current.getEnergy() / EeV);
+}
+
 TEST(NuclearDecay, limitNextStep) {
 	// Test if next step is limited in case of a neutron.
 	NuclearDecay decay;

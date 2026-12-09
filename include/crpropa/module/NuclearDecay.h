@@ -29,7 +29,7 @@ private:
 	bool haveNeutrinos;
 	struct DecayMode {
 		int channel; // (#beta- #beta+ #alpha #proton #neutron)
-		double rate; // decay rate in [1/m]
+		double rate; // decay rate in [1/s]
 		std::vector<double> energy; // photon energies of ensuing gamma decays
 		std::vector<double> intensity; // probabilities of ensuing gamma decays
 	};
@@ -71,6 +71,12 @@ public:
 	void betaDecay(Candidate *candidate, bool isBetaPlus) const;
 	void nucleonEmission(Candidate *candidate, int dA, int dZ) const;
 
+	/** Returns the half life.
+	 * @param id     PDG paricle id
+	 * @param gamma  Lorentz factor of particle
+	 * @return The half life [in s]
+	 */
+	double halfLife(int id, double gamma);
 	/**
 	 Return the mean free path.
 	 This is not used in the simulation.

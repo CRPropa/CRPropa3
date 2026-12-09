@@ -289,7 +289,7 @@ void NuclearDecay::nucleonEmission(Candidate *candidate, int dA, int dZ) const {
 
 }
 
-double NuclearDecay::meanFreePath(int id, double gamma) {
+double NuclearDecay::halfLife(int id, double gamma) {
 	if (not (isNucleus(id)))
 		return std::numeric_limits<double>::max();
 
@@ -312,7 +312,11 @@ double NuclearDecay::meanFreePath(int id, double gamma) {
 		totalRate += rate;
 	}
 
-	return 1. / totalRate / c_light;  // in m
+	return log(2) / totalRate;  // in 1/s
+}
+
+double NuclearDecay::meanFreePath(int id, double gamma) {
+	return halfLife(id, gamma)/log(2)/c_light;
 }
 
 void NuclearDecay::setInteractionTag(std::string tag) {

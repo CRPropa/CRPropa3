@@ -65,7 +65,7 @@ void ModuleList::process(ref_ptr<Candidate> candidate) const {
 void ModuleList::run(Candidate* candidate, bool recursive, bool secondariesFirst, bool waitForSecondaries) {
 	// check candidate and print warning in log if it has not relativistic velocity (but only once per run!)
 	static bool notPrintedRelSpeedWarning = true;
-	if (notPrintedRelSpeedWarning) {
+	if (notPrintedRelSpeedWarning && candidate->current.getLorentzFactor()<1000) {
 		notPrintedRelSpeedWarning = false;
 		KISS_LOG_WARNING << "A Candidate had a lorentz factor smaller then " << 1000 << 
 			", some CRPropa modules (for example SynchrotonRadiation) only work in the ultra-relativistic limit!\n";

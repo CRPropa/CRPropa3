@@ -21,6 +21,7 @@ requirements:
     - ninja
     - swig >=4.5.1
     - pkgconfig
+    - libpython
   
   host:
     # host only requirements
@@ -48,6 +49,7 @@ requirements:
     - cmake
     # python requirements
     - python  # managed by conda_build_config.yaml
+    - libpython # depends on python
     - numpy >=1.26,<3
 
 test:

@@ -9,7 +9,6 @@
 #include "gtest/gtest.h"
 
 #include <stdexcept>
-#include <cmath>
 #include <string>
 
 namespace crpropa {

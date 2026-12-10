@@ -31,7 +31,7 @@ static const int NUCLEAR_NSTRIDE = 133; // = NUCLEAR_NMAX + 1
  * - CRPROPA_BINARY_DIR + "/data"  (definition)
  * - ./data
  * @param filename The name of the data file found in one of the possible data paths
- * @param reset Whether the cached dataPath should reseted and set again (default: false)
+ * @param reset Whether the cached dataPath should be reseted and set again (default: false)
  */
 std::string getDataPath(std::string filename, bool reset=false);
 

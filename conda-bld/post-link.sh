@@ -3,8 +3,8 @@
 mkdir -p  $PREFIX/share/crpropa &> /dev/null  # eliminate possible warning outputs
 cd $PREFIX/share/crpropa
 #define CRPROPA_DATA_VERSION "2024-04-30"
-CRPROPA_DATAFILE_VER=$(cat $PREFIX/include/crpropa/Version.h | grep --extended-regexp "#define +CRPROPA_DATA_VERSION +.+" | sed -E "s/#define +CRPROPA_DATA_VERSION +\"//g" | sed -E "s/\"//g")
-USERPWD=Nag8KQLoCjpG5es
+CRPROPA_DATAFILE_VER=$(cat $PREFIX/include/crpropa/Version.h | grep --extended-regexp "#define\s+CRPROPA_DATA_VERSION\s+.+" | sed -E "s/#define\s+CRPROPA_DATA_VERSION\s+\"//g" | sed -E "s/\"//g")
+USERPWD=$(cat $PREFIX/include/crpropa/Version.h | grep --extended-regexp "#define\s+CRPROPA_DATA_USERPWD\s+.+" | sed -E 's/#define\s+CRPROPA_DATA_USERPWD\s+"//g' | sed -E 's/"//g')
 
 # download data
 curl -u $USERPWD:$USERPWD -O https://ruhr-uni-bochum.sciebo.de/public.php/webdav/data-${CRPROPA_DATAFILE_VER}.tar.gz-CHECKSUM

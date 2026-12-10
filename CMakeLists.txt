@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.14)
 project(CRPropa Fortran C CXX)
 set(CRPROPA_RELEASE_VERSION 3.3.1+)  # Update for new release
 set(CRPROPA_DATAFILE_VER "2026-07-08")  # Version of data files
+set(CRPROPA_DATA_USERPWD "Nag8KQLoCjpG5es")  # Public password for Sciebo folder (cannot make without password)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
@@ -289,12 +290,12 @@ if(DOWNLOAD_DATA)
   file(DOWNLOAD
   https://ruhr-uni-bochum.sciebo.de/public.php/webdav/data-${CRPROPA_DATAFILE_VER}.tar.gz-CHECKSUM
     ${CMAKE_CURRENT_BINARY_DIR}/data-${CRPROPA_DATAFILE_VER}.tar.gz-CHECKSUM
-    USERPWD "Nag8KQLoCjpG5es")
+    USERPWD ${CRPROPA_DATA_USERPWD})
   file(STRINGS ${CMAKE_CURRENT_BINARY_DIR}/data-${CRPROPA_DATAFILE_VER}.tar.gz-CHECKSUM DATA_CHECKSUM LIMIT_COUNT 1 LENGTH_MINIMUM 32 LENGTH_MAXIMUM 32)
   file(DOWNLOAD
     https://ruhr-uni-bochum.sciebo.de/public.php/webdav/data-${CRPROPA_DATAFILE_VER}.tar.gz
     ${CMAKE_CURRENT_BINARY_DIR}/data-${CRPROPA_DATAFILE_VER}.tar.gz
-    USERPWD "Nag8KQLoCjpG5es"
+    USERPWD ${CRPROPA_DATA_USERPWD}
     EXPECTED_MD5 "${DATA_CHECKSUM}")
 else()
   message("-- Downloading of data file disabled")

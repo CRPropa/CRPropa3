@@ -35,43 +35,92 @@ TEST(ref_ptr, noDelete){
 	
 	class Dummy : public Referenced{
 		public:
-			double a = 0;
-			Dummy(double a) : a(a) {}
+			bool *isDeleted;
+			Dummy(bool &checkVar) : isDeleted(&checkVar) {}
+			~Dummy(){
+				*isDeleted = true;
+			}
 	};
 	
 	{ // test construction from stack
-
-		Dummy test(1);
+		bool isDeleted = false;
+		Dummy test(isDeleted);
 		ref_ptr<Dummy> Bref(test);
 		Bref.~ref_ptr();  // call manually, same as leaving scope
 
-		EXPECT_EQ(test.a, 1);
+		EXPECT_EQ(isDeleted, false);
 	}
 
 	{ // test construction from pointer with no delete variable
-		Dummy* test_ptr = new Dummy(1);
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
 		ref_ptr<Dummy> Bref(test_ptr, true);
 		Bref.~ref_ptr();
-		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
-		EXPECT_EQ(test_ptr->a, 1);
+
+		EXPECT_EQ(isDeleted, false);
 		delete test_ptr;
 	}
 
 	{ // test if noDelete is transfered correctly
-		Dummy* test_ptr = new Dummy(1);
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
 		ref_ptr<Dummy> Bref(test_ptr, true);
 
 		ref_ptr<Dummy> Cref = Bref;
 		Cref.~ref_ptr();
-		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
-		EXPECT_EQ(test_ptr->a, 1);
+		EXPECT_EQ(isDeleted, false);
 
 		ref_ptr<Dummy> Dref(Bref);
 		Dref.~ref_ptr();
-		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
-		EXPECT_EQ(test_ptr->a, 1);
+		EXPECT_EQ(isDeleted, false);
 
 		delete test_ptr;
+	}
+}
+
+// this tests if the objects are deleted correctly
+TEST(ref_ptr, Delete){
+	
+	class Dummy : public Referenced{
+		public:
+			bool *isDeleted;
+			Dummy(bool &checkVar) : isDeleted(&checkVar) {}
+			~Dummy(){
+				*isDeleted = true;
+			}
+	};
+
+	{ // test construction from pointer
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr);
+		Bref.~ref_ptr();
+
+		EXPECT_EQ(isDeleted, true);
+	}
+
+	{ // test if noDelete is transfered correctly
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr);
+
+		ref_ptr<Dummy> Cref = Bref;
+		Bref.release();
+		EXPECT_EQ(isDeleted, false);
+		Cref.~ref_ptr();
+		EXPECT_EQ(isDeleted, true);
+	}
+
+	{ // test if noDelete is transfered correctly
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr);
+
+		ref_ptr<Dummy> Cref(Bref);
+		Bref.release();
+		EXPECT_EQ(isDeleted, false);
+		Cref.~ref_ptr();
+		EXPECT_EQ(isDeleted, true);
 	}
 }
 

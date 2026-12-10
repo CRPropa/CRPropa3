@@ -19,22 +19,21 @@ requirements:
     - git
     - cmake
     - ninja
-    - swig >4
+    - swig >=4.5.1
     - pkgconfig
   
   host:
     # host only requirements
-    - zlib
-    - gperftools
-    - pybind11-stubgen
+    - zlib >1,<2
+    - gperftools >2,<3
     # crpropa requirements
-    - fftw >3
-    - hdf5
-    - muparser
+    - fftw >3,<4
+    - hdf5  # managed by conda_build_config.yaml
+    - muparser >2,<3
     # python requirements
-    - python
+    - python  # managed by conda_build_config.yaml
     - numpy >=1.26,<3
-    # add the following only in build step not as run requirement
+    # add the following only in build step not as run requirement just for their dependencies
     # so we ensure that we do not build against incompatible python versions
     - matplotlib
     - astropy
@@ -42,13 +41,13 @@ requirements:
 
   run:
     # crpropa requirements
-    - fftw >3
-    - hdf5
-    - muparser
+    - fftw >3,<4
+    - hdf5  # managed by conda_build_config.yaml
+    - muparser >2,<3
     # cmake required for tests
     - cmake
     # python requirements
-    - python
+    - python  # managed by conda_build_config.yaml
     - numpy >=1.26,<3
 
 test:

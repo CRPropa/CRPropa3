@@ -1,9 +1,8 @@
 name: deploy-documentation
 on: 
-  push:
-    branches:
-      - master
-      - 'releases/**'
+  release:
+    types: [published]
+  workflow_dispatch:
 
 jobs: 
   build-and-deploy: 

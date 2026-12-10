@@ -5,9 +5,11 @@
 * Fixed solving issues when attempting to install `matplotlib==3.11.0`, `python==3.14.6`, and `crpropa==3.3` together 
 * Fixed taskedSecondary parameter growing larger than number of scheduled secondaries
 * Fixed HepPID rejecting dyon IDs whose electric charge is a multiple of 10 (which got charge 0); pure magnetic monopoles (4110000) are now accepted. (fixes issue [#597])
+* Fixed segfaults in `ref_ptr` when initializing per reference
 
 ### New features:
 * Added `UF26Field`, the random Galactic magnetic field models expDisk and ringDisk of Unger & Farrar (arXiv:2608.21293), scaling a user-supplied turbulent field to the model's rms strength
+* Added option to initialize `ref_ptr` with additional argument `noDelete` which defaults to `false` and causes `ref_ptr` to not delete the given pointer if `true`
 
 ### Interface changes:
 

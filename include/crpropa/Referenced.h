@@ -108,31 +108,6 @@ inline void intrusive_ptr_release(Referenced* p) {
 	p->removeReference();
 }
 
-template <class T>
-class _NoDeleteHolder : public T {
-	public:
-		_NoDeleteHolder(T* ptr) : _ptr(ptr), T(*ptr){}
-
-		template<typename U>
-		inline bool operator!=(U* ptr) const noexcept {
-			return _ptr!=ptr;
-		}
-		template<typename U>
-		inline bool operator==(U* ptr) const noexcept {
-			return _ptr==ptr;
-		}
-		inline T& operator*() const noexcept {
-			return *_ptr;
-		}
-		inline T* operator->() const noexcept {
-			return _ptr;
-		}
-		operator T*() const noexcept{
-			return _ptr;
-		}
-	private:
-		T* _ptr = 0;
-};
 
 // helper Reference class functions, which function to use is decided at compile time!
 template<class T>
@@ -146,21 +121,13 @@ inline addReferenceIf(T* ptr) noexcept {}
 
 template<class T>
 typename std::enable_if_t<std::is_base_of<Referenced, T>::value>
-inline removeReferenceIf(T* ptr) noexcept {
-	if (ptr) ptr->removeReference();
+inline removeReferenceIf(T* ptr, bool noDelete) noexcept {
+	if (ptr && !noDelete) ptr->removeReference();
+	else if (ptr && noDelete) ptr->removeReferenceNoDelete();
 }
 template<class T>
 typename std::enable_if_t<!std::is_base_of<Referenced, T>::value>
-inline removeReferenceIf(T* ptr) noexcept {}
-
-template<class T>
-typename std::enable_if_t<std::is_base_of<Referenced, T>::value>
-inline removeReferenceNoDeleteIf(T* ptr) noexcept {
-	if (ptr) ptr->removeReferenceNoDelete();
-}
-template<class T>
-typename std::enable_if_t<!std::is_base_of<Referenced, T>::value>
-inline removeReferenceNoDeleteIf(T* ptr) noexcept {}
+inline removeReferenceIf(T* ptr, bool noDelete) noexcept {}
 
 /**
  @class ref_ptr
@@ -176,33 +143,35 @@ public:
 	typedef T element_type;
 
 	/** Default Constructor */
-	constexpr ref_ptr() noexcept : _ptr(0) {}
+	constexpr ref_ptr() noexcept : _ptr(0), _noDelete(false) {}
 	#ifndef SWIG 
 	/** Constructor from reference
 	 * Use this constructor if you want to use a stack pointer,
 	 * so every pointer not created with a new operator.
 	 */
-	inline explicit ref_ptr(T &ptr) noexcept : _ptr(new _NoDeleteHolder<T>(&ptr)) {}
+	explicit ref_ptr(T &ref) : _ptr(&ref), _noDelete(true) {
+		addReferenceIf(_ptr); // still add/remove reference, just not delete at the end
+	}
 	#endif
 	/** Constructor from pointer
 	 * Should not be used with stack pointer,
 	 * so every pointer not created with a new operator.
 	 */
-	inline ref_ptr(T* ptr) noexcept : _ptr(ptr) {
+	inline ref_ptr(T* ptr, bool noDelete=false) noexcept : _ptr(ptr), _noDelete(noDelete) {
 		addReferenceIf(_ptr);
 	}
 	/** Constructor from ref_ptr with same template type */
-	inline ref_ptr(const ref_ptr& rp) noexcept : _ptr(rp._ptr) {
+	inline ref_ptr(const ref_ptr& rp) noexcept : _ptr(rp._ptr), _noDelete(rp._noDelete) {
 		addReferenceIf(_ptr);
 	}
 	/** Constructor from ref_ptr with other template type, must be convertable */
-	template<class Other> inline ref_ptr(const ref_ptr<Other>& rp) noexcept : _ptr(rp._ptr) {
+	template<class Other> inline ref_ptr(const ref_ptr<Other>& rp) noexcept : _ptr(rp._ptr), _noDelete(rp._noDelete) {
 		addReferenceIf(_ptr);
 	}
 
 	/** destructor */
 	inline ~ref_ptr() noexcept {
-		removeReferenceIf(_ptr);
+		removeReferenceIf(_ptr, _noDelete);
 		_ptr = 0;
 	}
 
@@ -222,23 +191,11 @@ public:
 			T* tmp_ptr = _ptr;
 			_ptr = ptr;
 			addReferenceIf(_ptr);
-			removeReferenceIf(tmp_ptr);
+			removeReferenceIf(tmp_ptr, _noDelete);
+			_noDelete = false;
 		}
 		return *this;
 	}
-	#ifndef SWIG
-	/** Assign operator for stack references */
-	template<class Other>
-	inline ref_ptr& operator =(Other& ref) noexcept {
-		if (_ptr != &ref) {
-			T* tmp_ptr = _ptr;
-			_ptr = new _NoDeleteHolder<Other>(&ref);
-			addReferenceIf(_ptr);  // does nothing
-			removeReferenceIf(tmp_ptr);  // deletes old holder
-		}
-		return *this;
-	}
-	#endif
 
 	inline operator T*() const noexcept {
 		return _ptr;
@@ -263,8 +220,10 @@ public:
 
 	inline T* release() noexcept {
 		T* tmp = _ptr;
-		removeReferenceNoDeleteIf(_ptr);
+		removeReferenceIf(_ptr, true);
+		// reset to defaults:
 		_ptr = 0;
+		_noDelete = false;
 		return tmp;
 	}
 
@@ -272,6 +231,9 @@ public:
 		T* tmp = _ptr;
 		_ptr = rp._ptr;
 		rp._ptr = tmp;
+		bool noDeleteTmp = _noDelete;
+		_noDelete = rp._noDelete;
+		rp._noDelete = noDeleteTmp;
 	}
 
 private:
@@ -281,13 +243,15 @@ private:
 			T* tmp_ptr = _ptr;
 			_ptr = rp._ptr;
 			addReferenceIf(_ptr);
-			removeReferenceIf(tmp_ptr);
+			removeReferenceIf(tmp_ptr, _noDelete);
+			_noDelete = rp._noDelete;
 		}
 	}
 
 	template<class Other> friend class ref_ptr;
 
 	T* _ptr;
+	bool _noDelete = false;
 };
 
 template<class T> inline

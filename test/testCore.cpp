@@ -30,19 +30,49 @@ using namespace std;
 
 namespace crpropa {
 
-TEST(ref_ptr, stackTest){
-
+// Checks if a Dummy class is not deleted correctly in different scenarios
+TEST(ref_ptr, noDelete){
+	
 	class Dummy : public Referenced{
 		public:
 			double a = 0;
 			Dummy(double a) : a(a) {}
 	};
+	
+	{ // test construction from stack
 
-	Dummy test(1);
-	ref_ptr<Dummy> Bref(test);
-	delete Bref;
+		Dummy test(1);
+		ref_ptr<Dummy> Bref(test);
+		Bref.~ref_ptr();  // call manually, same as leaving scope
 
-	EXPECT_EQ(test.a, 1);
+		EXPECT_EQ(test.a, 1);
+	}
+
+	{ // test construction from pointer with no delete variable
+		Dummy* test_ptr = new Dummy(1);
+		ref_ptr<Dummy> Bref(test_ptr, true);
+		Bref.~ref_ptr();
+		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
+		EXPECT_EQ(test_ptr->a, 1);
+		delete test_ptr;
+	}
+
+	{ // test if noDelete is transfered correctly
+		Dummy* test_ptr = new Dummy(1);
+		ref_ptr<Dummy> Bref(test_ptr, true);
+
+		ref_ptr<Dummy> Cref = Bref;
+		Cref.~ref_ptr();
+		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
+		EXPECT_EQ(test_ptr->a, 1);
+
+		ref_ptr<Dummy> Dref(Bref);
+		Dref.~ref_ptr();
+		// WARNING, the following will cause a segfault if ref_ptr is not implemented correctly!
+		EXPECT_EQ(test_ptr->a, 1);
+
+		delete test_ptr;
+	}
 }
 
 TEST(ParticleState, position) {

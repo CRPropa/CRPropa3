@@ -100,6 +100,8 @@
   }
 }
 
+%nothread;
+%feature("kwargs") __array__;
 %extend crpropa::Vector3 {
   double __getitem__(size_t i) {
     if(i > 2) {
@@ -171,6 +173,35 @@
     Py_DECREF(array);
     return newVec;
   }
+
+  PyObject* __array__(PyObject* dtype = Py_None, PyObject* copy = Py_None) {
+    npy_intp dims[1] = {3};
+    PyObject* arr;
+    if (typeid(T) == typeid(double)) {
+      arr = PyArray_SimpleNew(1, dims, NPY_DOUBLE);
+    } else if (typeid(T) == typeid(float)) {
+      arr = PyArray_SimpleNew(1, dims, NPY_FLOAT);
+    }
+    if (!arr) return NULL;
+
+    T* data = (T*)PyArray_DATA((PyArrayObject*)arr);
+    data[0] = (T)$self->x;
+    data[1] = (T)$self->y;
+    data[2] = (T)$self->z;
+
+    if (dtype != Py_None) {
+      PyArray_Descr* descr = NULL;
+      if (!PyArray_DescrConverter(dtype, &descr)) {
+        Py_DECREF(arr);
+        return NULL;
+      }
+      // steals the reference to descr
+      PyObject* casted = PyArray_CastToType((PyArrayObject*)arr, descr, 0);
+      Py_DECREF(arr);
+      return casted;
+    }
+    return arr;
+  }
 }
 
 %feature("python:slot", "tp_str", functype="reprfunc") crpropa::Vector3::getDescription();
@@ -178,6 +209,7 @@
 
 %template(Vector3d) crpropa::Vector3<double>;
 %template(Vector3f) crpropa::Vector3<float>;
+%thread;
 
 %include "crpropa/Referenced.h"
 %include "crpropa/Units.h"

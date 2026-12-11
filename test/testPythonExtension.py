@@ -251,6 +251,12 @@ class testVector3(unittest.TestCase):
 		v.x = 23.
 		self.assertEqual(v.x, 23.)
 
+	def testSequenceConstruction(self):
+		v = crp.Vector3d((1., 2., 3.))
+		self.assertEqual(v.x, 1.)
+		self.assertEqual(v.y, 2.)
+		self.assertEqual(v.z, 3.)
+
 	def testArrayInterface(self):
 		v = crp.Vector3d(1., 2., 3.)
 		self.assertEqual(2., np.mean(v) )

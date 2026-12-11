@@ -23,7 +23,114 @@
 #include <HepPID/ParticleIDMethods.hh>
 #include "gtest/gtest.h"
 
+#include <type_traits>
+
+using namespace std;
+
+
 namespace crpropa {
+
+// Checks if a Dummy class is not deleted correctly in different scenarios
+TEST(ref_ptr, noDelete){
+	
+	class Dummy : public Referenced{
+		public:
+			bool *isDeleted;
+			Dummy(bool &checkVar) : isDeleted(&checkVar) {}
+			~Dummy(){
+				*isDeleted = true;
+			}
+	};
+	
+	{ // test construction from stack
+		bool isDeleted = false;
+		Dummy test(isDeleted);
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test);
+		}
+
+		EXPECT_EQ(isDeleted, false);
+	}
+
+	{ // test construction from pointer with no delete variable
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test_ptr, true);
+		}
+
+		EXPECT_EQ(isDeleted, false);
+		delete test_ptr;
+	}
+
+	{ // test if noDelete is transfered correctly
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr, true);
+
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref = Bref;
+		}
+		EXPECT_EQ(isDeleted, false);
+
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Dref(Bref);
+		}
+		EXPECT_EQ(isDeleted, false);
+
+		Bref.release();  // release Bref to avoid issues when manually deleting test_ptr
+		delete test_ptr;
+	}
+}
+
+// this tests if the objects are deleted correctly
+TEST(ref_ptr, Delete){
+	
+	class Dummy : public Referenced{
+		public:
+			bool *isDeleted;
+			Dummy(bool &checkVar) : isDeleted(&checkVar) {}
+			~Dummy(){
+				*isDeleted = true;
+			}
+	};
+
+	{ // test construction from pointer
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test_ptr);
+		}
+
+		EXPECT_EQ(isDeleted, true);
+	}
+
+	{ // test if noDelete is transfered correctly
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr);
+
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref = Bref;
+			Bref.release();
+			EXPECT_EQ(isDeleted, false);
+		}
+		EXPECT_EQ(isDeleted, true);
+	}
+
+	{ // test if noDelete is transfered correctly
+		bool isDeleted = false;
+		Dummy* test_ptr = new Dummy(isDeleted);
+		ref_ptr<Dummy> Bref(test_ptr);
+
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref(Bref);
+			Bref.release();
+			EXPECT_EQ(isDeleted, false);
+		}
+		EXPECT_EQ(isDeleted, true);
+	}
+}
 
 TEST(ParticleState, position) {
 	ParticleState particle;

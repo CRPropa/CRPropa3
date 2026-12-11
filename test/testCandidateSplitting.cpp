@@ -4,7 +4,6 @@
 #include "crpropa/module/CandidateSplitting.h"
 
 #include "gtest/gtest.h"
-#include <stdexcept>
 #include <cmath>
 
 namespace crpropa {

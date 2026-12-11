@@ -4,6 +4,8 @@
 #include "crpropa/Referenced.h"
 #include "crpropa/Candidate.h"
 
+#include <map>
+
 namespace crpropa {
 
 /**

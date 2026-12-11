@@ -97,7 +97,7 @@ jobs:
           path: /usr/share/miniconda/conda-bld/linux-64/crpropa*
 
   macos:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

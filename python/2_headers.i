@@ -100,6 +100,8 @@
   }
 }
 
+%nothread;
+%feature("kwargs") __array__;
 %extend crpropa::Vector3 {
   double __getitem__(size_t i) {
     if(i > 2) {
@@ -117,14 +119,124 @@
     $self->data[i] = value;
     return 0;
   }
-}
 
+  size_t __len__() {
+    return 3;
+  }
+  
+  /// initialize the vector from a numpy array
+  Vector3(PyObject* inputObject) {
+    if (
+      !PyArray_Check(inputObject) 
+      && !(PySequence_Check(inputObject) && PySequence_Size(inputObject) == 3 && typeid(T)==typeid(double))
+      ) {
+      if (typeid(T)==typeid(double)) throw std::runtime_error("Expected a float, numpy array or Sequence[float] as input");
+      if (typeid(T)==typeid(float)) throw std::runtime_error("Expected a float or numpy array as input");
+    }
+
+    Vector3<T> *newVec = new Vector3<T>();
+    // check if input is a numpy array
+    if (PyArray_Check(inputObject)) {
+
+      // convert to PyArrayObject
+      PyArrayObject *array = (PyArrayObject*)PyArray_FROM_O(inputObject); 
+
+      // chek dimensions
+      if (PyArray_NDIM(array) != 1 || PyArray_DIM(array, 0) != 3) {
+        throw std::runtime_error("Expected a 1D array of length 3");
+      }
+
+      // handle different numpy dtypes
+      if (PyArray_TYPE(array) == NPY_DOUBLE) {
+        // convert pyarray data 
+        double *dataPtr = (double *)PyArray_DATA(array);
+        newVec->data[0] = dataPtr[0];
+        newVec->data[1] = dataPtr[1];
+        newVec->data[2] = dataPtr[2];
+      } else if (PyArray_TYPE(array) == NPY_FLOAT) {
+        // convert pyarray data 
+        float *dataPtr = (float *)PyArray_DATA(array);
+        newVec->data[0] = dataPtr[0];
+        newVec->data[1] = dataPtr[1];
+        newVec->data[2] = dataPtr[2];
+      } else if (PyArray_TYPE(array) == NPY_INT32) {
+        // convert pyarray data 
+        int *dataPtr = (int *)PyArray_DATA(array);
+        newVec->data[0] = static_cast<T>(dataPtr[0]);
+        newVec->data[1] = static_cast<T>(dataPtr[1]);
+        newVec->data[2] = static_cast<T>(dataPtr[2]);
+      } else if (PyArray_TYPE(array) == NPY_INT64) {
+        // convert pyarray data 
+        long long *dataPtr = (long long *)PyArray_DATA(array);
+        newVec->data[0] = static_cast<T>(dataPtr[0]);
+        newVec->data[1] = static_cast<T>(dataPtr[1]);
+        newVec->data[2] = static_cast<T>(dataPtr[2]);
+      } else {
+        throw std::runtime_error("Unsupported numpy array dtype");
+      }
+
+      // free the reference to the numpy array
+      Py_DECREF(array);
+    } else if (PySequence_Check(inputObject) && PySequence_Size(inputObject) == 3 && typeid(T)==typeid(double)) {
+      // Handle tuples and lists
+      PyObject* item0 = PySequence_GetItem(inputObject, 0);
+      PyObject* item1 = PySequence_GetItem(inputObject, 1);
+      PyObject* item2 = PySequence_GetItem(inputObject, 2);
+
+      // Convert each element to double
+      newVec->data[0] = PyFloat_AsDouble(item0);
+      newVec->data[1] = PyFloat_AsDouble(item1);
+      newVec->data[2] = PyFloat_AsDouble(item2);
+
+      Py_XDECREF(item0);
+      Py_XDECREF(item1);
+      Py_XDECREF(item2);
+
+      if (PyErr_Occurred()) {
+          throw std::runtime_error("Sequence elements must be numbers");
+      }
+
+    }
+
+    return newVec;
+  }
+
+  PyObject* __array__(PyObject* dtype = Py_None, PyObject* copy = Py_None) {
+    npy_intp dims[1] = {3};
+    PyObject* arr;
+    if (typeid(T) == typeid(double)) {
+      arr = PyArray_SimpleNew(1, dims, NPY_DOUBLE);
+    } else if (typeid(T) == typeid(float)) {
+      arr = PyArray_SimpleNew(1, dims, NPY_FLOAT);
+    }
+    if (!arr) return NULL;
+
+    T* data = (T*)PyArray_DATA((PyArrayObject*)arr);
+    data[0] = (T)$self->x;
+    data[1] = (T)$self->y;
+    data[2] = (T)$self->z;
+
+    if (dtype != Py_None) {
+      PyArray_Descr* descr = NULL;
+      if (!PyArray_DescrConverter(dtype, &descr)) {
+        Py_DECREF(arr);
+        return NULL;
+      }
+      // steals the reference to descr
+      PyObject* casted = PyArray_CastToType((PyArrayObject*)arr, descr, 0);
+      Py_DECREF(arr);
+      return casted;
+    }
+    return arr;
+  }
+}
 
 %feature("python:slot", "tp_str", functype="reprfunc") crpropa::Vector3::getDescription();
 %feature("python:slot", "tp_repr", functype="reprfunc") crpropa::Vector3::getDescription();
 
 %template(Vector3d) crpropa::Vector3<double>;
 %template(Vector3f) crpropa::Vector3<float>;
+%thread;
 
 %include "crpropa/Referenced.h"
 %include "crpropa/Units.h"

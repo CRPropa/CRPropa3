@@ -14,24 +14,13 @@ cmake .. -G Ninja \
 	-DPython_INCLUDE_DIR="${PYTHON_INCLUDE_DIR}" \
 	-DPython_INSTALL_PACKAGE_DIR="${SP_DIR}" \
 	-DCMAKE_INSTALL_PREFIX="${PREFIX}" \
-	-DBUILD_DOC=OFF \
 	-DDOWNLOAD_DATA=OFF \
-	-DENABLE_COVERAGE=OFF \
-	-DENABLE_GIT=ON \
-	-DENABLE_HDF5=ON \
-	-DENABLE_OPENMP=ON \
-	-DENABLE_PYTHON=ON \
-	-DENABLE_QUIMBY=OFF \
-	-DENABLE_SWIG_BUILTIN=ON \
-	-DENABLE_TESTING=ON \
 	-DFAST_WAVES="${FAST_WAVES}" \
 	-DOMP_SCHEDULE=dynamic \
 	-DSIMD_EXTENSIONS="${SIMD_EXTENSIONS}" \
-	-DUSE_ABSOLUTE_RPATH=ON \
 	-DCRPROPA_TESTS_PATH="${PREFIX}/share/crpropa/test/"
 cmake --build .
 cmake --install .
-$PREFIX/bin/pybind11-stubgen -o ${SP_DIR} crpropa
 # copy tests to share folder so user can test crpropa:
 mkdir $PREFIX/share/crpropa/test/
 for file in test*

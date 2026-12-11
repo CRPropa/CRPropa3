@@ -45,8 +45,9 @@ TEST(ref_ptr, noDelete){
 	{ // test construction from stack
 		bool isDeleted = false;
 		Dummy test(isDeleted);
-		ref_ptr<Dummy> Bref(test);
-		Bref.~ref_ptr();  // call manually, same as leaving scope
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test);
+		}
 
 		EXPECT_EQ(isDeleted, false);
 	}
@@ -54,8 +55,9 @@ TEST(ref_ptr, noDelete){
 	{ // test construction from pointer with no delete variable
 		bool isDeleted = false;
 		Dummy* test_ptr = new Dummy(isDeleted);
-		ref_ptr<Dummy> Bref(test_ptr, true);
-		Bref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test_ptr, true);
+		}
 
 		EXPECT_EQ(isDeleted, false);
 		delete test_ptr;
@@ -66,14 +68,17 @@ TEST(ref_ptr, noDelete){
 		Dummy* test_ptr = new Dummy(isDeleted);
 		ref_ptr<Dummy> Bref(test_ptr, true);
 
-		ref_ptr<Dummy> Cref = Bref;
-		Cref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref = Bref;
+		}
 		EXPECT_EQ(isDeleted, false);
 
-		ref_ptr<Dummy> Dref(Bref);
-		Dref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Dref(Bref);
+		}
 		EXPECT_EQ(isDeleted, false);
 
+		Bref.release();  // release Bref to avoid issues when manually deleting test_ptr
 		delete test_ptr;
 	}
 }
@@ -93,8 +98,9 @@ TEST(ref_ptr, Delete){
 	{ // test construction from pointer
 		bool isDeleted = false;
 		Dummy* test_ptr = new Dummy(isDeleted);
-		ref_ptr<Dummy> Bref(test_ptr);
-		Bref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Bref(test_ptr);
+		}
 
 		EXPECT_EQ(isDeleted, true);
 	}
@@ -104,10 +110,11 @@ TEST(ref_ptr, Delete){
 		Dummy* test_ptr = new Dummy(isDeleted);
 		ref_ptr<Dummy> Bref(test_ptr);
 
-		ref_ptr<Dummy> Cref = Bref;
-		Bref.release();
-		EXPECT_EQ(isDeleted, false);
-		Cref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref = Bref;
+			Bref.release();
+			EXPECT_EQ(isDeleted, false);
+		}
 		EXPECT_EQ(isDeleted, true);
 	}
 
@@ -116,10 +123,11 @@ TEST(ref_ptr, Delete){
 		Dummy* test_ptr = new Dummy(isDeleted);
 		ref_ptr<Dummy> Bref(test_ptr);
 
-		ref_ptr<Dummy> Cref(Bref);
-		Bref.release();
-		EXPECT_EQ(isDeleted, false);
-		Cref.~ref_ptr();
+		{ // enter and leave scope so ref_ptr goes out of scope
+			ref_ptr<Dummy> Cref(Bref);
+			Bref.release();
+			EXPECT_EQ(isDeleted, false);
+		}
 		EXPECT_EQ(isDeleted, true);
 	}
 }

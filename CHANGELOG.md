@@ -8,6 +8,7 @@
 
 ### New features:
 * Added `UF26Field`, the random Galactic magnetic field models expDisk and ringDisk of Unger & Farrar (arXiv:2608.21293), scaling a user-supplied turbulent field to the model's rms strength
+* Added option to reset cached `dataPath` variable in `getDataPath` as default defined function argument in `getDataPath`
 
 ### Interface changes:
 

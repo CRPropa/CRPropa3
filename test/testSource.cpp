@@ -1,8 +1,10 @@
 #include "crpropa/Source.h"
 #include "crpropa/Units.h"
 #include "crpropa/ParticleID.h"
+#include "crpropa/Random.h"
 
 #include "gtest/gtest.h"
+#include <algorithm>
 #include <stdexcept>
 
 namespace crpropa {
@@ -57,6 +59,31 @@ TEST(SourceUniformHollowSphere, simpleTest) {
 		EXPECT_GE(radius_outer, distance);
 		EXPECT_LE(radius_inner, distance);
 	}
+}
+
+TEST(SourceUniformHollowSphere, uniformInVolume) {
+	Vector3d center(1, 2, 3);
+	double radius_inner = 50;
+	double radius_outer = 110;
+	SourceUniformHollowSphere source(center, radius_inner, radius_outer);
+
+	// four shells with the same volume should get the same number of sources
+	double r3_inner = pow(radius_inner, 3);
+	double r3_outer = pow(radius_outer, 3);
+	int counts[4] = {0, 0, 0, 0};
+	Random::instance().seed(42);
+	ParticleState ps;
+	for (int i = 0; i < 10000; i++) {
+		source.prepareParticle(ps);
+		double r = ps.getPosition().getDistanceTo(center);
+		double volumeFraction = (pow(r, 3) - r3_inner) / (r3_outer - r3_inner);
+		counts[std::min(int(4 * volumeFraction), 3)]++;
+	}
+
+	// 5 standard deviations of a binomial distribution with p = 1/4
+	for (int i = 0; i < 4; i++)
+		EXPECT_NEAR(counts[i], 2500, 5 * sqrt(10000 * 0.25 * 0.75))
+			<< "shell " << i;
 }
 
 TEST(SourceUniformBox, simpleTest) {

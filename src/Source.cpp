@@ -286,7 +286,10 @@ SourceUniformHollowSphere::SourceUniformHollowSphere(
 
 void SourceUniformHollowSphere::prepareParticle(ParticleState& particle) const {
 	Random &random = Random::instance();
-	double r = radius_inner + pow(random.rand(), 1. / 3.) * (radius_outer - radius_inner);
+	// the volume grows with r^3, so draw r^3 uniformly between the two spheres
+	double r3_inner = pow(radius_inner, 3);
+	double r3_outer = pow(radius_outer, 3);
+	double r = pow(r3_inner + random.rand() * (r3_outer - r3_inner), 1. / 3.);
 	particle.setPosition(center + random.randVector() * r);
 }
 
